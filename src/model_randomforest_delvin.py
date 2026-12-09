@@ -15,8 +15,8 @@ from sklearn.model_selection import GroupKFold, RandomizedSearchCV
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from pipeline import load_train_test, load_table
 
-# all random forest figures go in their own subfolder
-FIG_DIR = Path("figures/rf")
+# all random forest figures go in figures/rf at the repo root, no matter where the script is run from
+FIG_DIR = Path(__file__).resolve().parent.parent / "figures" / "rf"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 # load the shared train and test split that every model uses
