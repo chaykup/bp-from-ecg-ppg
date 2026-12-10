@@ -1,4 +1,5 @@
-"""Build and train your model here. Run from the repo root: python src/model.py
+"""Template for a new model: copy this file to src/<your_model>.py, build and train the model below the loading line,
+then run it from the repo root: python src/<your_model>.py
 
 X_train, X_test: preprocessed features (pandas DataFrames, 11 columns, already cleaned, imputed and scaled)
 y_train, y_test: targets, columns "sbp" and "dbp" in mmHg
