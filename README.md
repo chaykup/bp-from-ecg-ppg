@@ -2,19 +2,32 @@
 - This project attempts to accurately predict systolic and diastolic blood pressure using ECG and PPG signals.
 - The goal is to achieve continuous blood pressure monitoring without the need for invasive arterial lines or noninvasive cuffs.
 
-## Train a model
+## Set up
 
 The processed data and the train/test split are already in the repo, so you don't need to download anything.
+Clone the repo and set up the environment (Python 3.12):
+```bash
+git clone https://github.com/chaykup/bp-from-ecg-ppg.git
+cd bp-from-ecg-ppg
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-1. Clone the repo and set up the environment (Python 3.12):
-    ```bash
-    git clone https://github.com/chaykup/bp-from-ecg-ppg.git
-    cd bp-from-ecg-ppg
-    python3 -m venv .venv
-    source .venv/bin/activate        # Windows: .venv\Scripts\activate
-    pip install -r requirements.txt
-    ```
-2. Open `src/model.py`. It already loads the data into these variables:
+## Models
+
+Each model is its own script in `src/`. Run it from the repo root, e.g. `python src/neural_net.py`. Every script
+trains on the same preprocessed train/test split, tunes with grouped cross-validation, and prints test-set errors for
+SBP and DBP.
+
+| Script | Model | Output |
+| --- | --- | --- |
+| `src/neural_net.py` | Neural network (multilayer perceptron), both targets at once | CV table and test metrics, printed |
+| `src/model_randomforest_delvin.py` | Random forest, with a ridge regression baseline | Test metrics, printed; figures in `figures/rf/` |
+
+## Add a model
+
+1. Copy the template `src/model.py` to a new file, e.g. `src/my_model.py`. It already loads the data into these variables:
 
     | Variable | Contents |
     | --- | --- |
@@ -22,10 +35,11 @@ The processed data and the train/test split are already in the repo, so you don'
     | `y_train`, `y_test` | Targets: columns `sbp` and `dbp` (mmHg) |
     | `groups_train` | The record each training row came from |
 
-3. Write your model below the loading line, then run it from the repo root:
+2. Write your model below the loading line, then run it from the repo root:
     ```bash
-    python src/model.py
+    python src/my_model.py
     ```
+3. Add a row for it to the table above.
 
 Tips:
 - **Two targets.** Most scikit-learn regressors accept both columns of `y_train` at once. `SVR` and `HistGradientBoostingRegressor` don't; wrap them in `MultiOutputRegressor`.
