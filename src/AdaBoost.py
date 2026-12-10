@@ -1,7 +1,7 @@
-"""Build and train your model here. AdaBoost regression (AdaBoost.R2) for SBP and DBP: Caden Santiago's Phase 3 model.
+"""AdaBoost regression (AdaBoost.R2) for SBP and DBP: Caden Santiago's Phase 3 model.
 
 Usage (from the repo root):
-    python src/model.py
+    python src/AdaBoost.py
 
 Steps:
   1. Tune on a random 25% of the training records with GroupKFold(5), scored by MAE (same protocol as the team's
