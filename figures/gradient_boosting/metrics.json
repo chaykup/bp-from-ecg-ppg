@@ -1,0 +1,81 @@
+{
+  "n_train": 240948,
+  "n_test": 60833,
+  "features": [
+    "pat_foot_s",
+    "pat_peak_s",
+    "hr_bpm",
+    "hrv_rmssd_ms",
+    "ppg_amplitude",
+    "rise_time_s",
+    "pulse_width_50_s",
+    "pulse_area",
+    "pir",
+    "ecg_quality",
+    "pat_missing"
+  ],
+  "sbp": {
+    "best_params": {
+      "l2_regularization": 0.1,
+      "learning_rate": 0.05831264409134096,
+      "max_features": 0.8,
+      "max_iter": 600,
+      "max_leaf_nodes": 63,
+      "min_samples_leaf": 200
+    },
+    "cv_mae": 12.726739381367835,
+    "cv_mae_sd": 0.06556368632668155,
+    "cv_mae_mean_baseline": 17.243795534674334,
+    "cv_mae_linear_regression": 15.794196832256159,
+    "test": {
+      "mae": 12.767729229619874,
+      "rmse": 16.753206868639502,
+      "r2": 0.33804761810930817
+    },
+    "permutation_importance": {
+      "pulse_width_50_s": 3.53,
+      "hr_bpm": 2.086,
+      "rise_time_s": 2.025,
+      "pat_foot_s": 1.904,
+      "pulse_area": 1.158,
+      "pat_peak_s": 1.158,
+      "ppg_amplitude": 0.845,
+      "hrv_rmssd_ms": 0.449,
+      "pir": 0.364,
+      "pat_missing": 0.029,
+      "ecg_quality": 0.016
+    }
+  },
+  "dbp": {
+    "best_params": {
+      "l2_regularization": 0.1,
+      "learning_rate": 0.05831264409134096,
+      "max_features": 0.8,
+      "max_iter": 600,
+      "max_leaf_nodes": 63,
+      "min_samples_leaf": 200
+    },
+    "cv_mae": 6.554149952221506,
+    "cv_mae_sd": 0.11630811081356915,
+    "cv_mae_mean_baseline": 8.043202348393246,
+    "cv_mae_linear_regression": 7.6557440746051055,
+    "test": {
+      "mae": 6.704861185810981,
+      "rmse": 9.206009940870276,
+      "r2": 0.26194001264700784
+    },
+    "permutation_importance": {
+      "hr_bpm": 1.549,
+      "pulse_width_50_s": 1.056,
+      "pulse_area": 1.023,
+      "rise_time_s": 0.872,
+      "pat_peak_s": 0.613,
+      "pat_foot_s": 0.441,
+      "ppg_amplitude": 0.216,
+      "pir": 0.213,
+      "hrv_rmssd_ms": 0.097,
+      "pat_missing": 0.029,
+      "ecg_quality": 0.008
+    }
+  }
+}
