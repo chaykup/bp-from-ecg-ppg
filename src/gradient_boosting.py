@@ -1,3 +1,8 @@
+"""Histogram gradient boosting, one model per target (SBP and DBP). Run from the repo root: python src/gradient_boosting.py
+
+Tunes each target with a random search over GroupKFold folds, then scores the test set once. Metrics, CV results and
+plots go to figures/gradient_boosting/; the fitted models go to models/ (not committed).
+"""
 import json
 import sys
 import time
@@ -36,7 +41,6 @@ PARAM_SPACE = {
 BASE = HistGradientBoostingRegressor(early_stopping=False, random_state=config.RANDOM_STATE)
 
 MODEL_DIR = ROOT / "models"
-RESULTS_DIR = ROOT / "results" / "gradient_boosting"
 FIG_DIR = ROOT / "figures" / "gradient_boosting"
 
 # Plotting
@@ -69,7 +73,7 @@ def tune(X, y, groups, target):
     print(f"[{target}] search took {time.time() - t0:.0f} s; best CV MAE {-search.best_score_:.2f} mmHg")
     cv = pd.DataFrame(search.cv_results_).sort_values("rank_test_score")
     cols = [c for c in cv.columns if c.startswith("param_")] + ["mean_test_score", "std_test_score", "mean_train_score"]
-    cv[cols].rename(columns=lambda c: c.removeprefix("param_")).to_csv(RESULTS_DIR / f"cv_results_{target}.csv", index=False)
+    cv[cols].rename(columns=lambda c: c.removeprefix("param_")).to_csv(FIG_DIR / f"cv_results_{target}.csv", index=False)
     return search
 
 #Baseline model
@@ -108,7 +112,7 @@ def plot_importance(importances):
 
 
 def main():
-    for d in (MODEL_DIR, RESULTS_DIR, FIG_DIR):
+    for d in (MODEL_DIR, FIG_DIR):
         d.mkdir(parents=True, exist_ok=True)
 
     X_train, X_test, y_train, y_test, groups_train = load_train_test()
@@ -139,7 +143,7 @@ def main():
         importances[t] = pd.DataFrame({"mean": pi.importances_mean, "std": pi.importances_std}, index=X_test.columns)
         out[t]["permutation_importance"] = importances[t]["mean"].sort_values(ascending=False).round(3).to_dict()
 
-    (RESULTS_DIR / "metrics.json").write_text(json.dumps(out, indent=2))
+    (FIG_DIR / "metrics.json").write_text(json.dumps(out, indent=2))
     plot_pred_vs_ref(y_test, preds)
     plot_importance(importances)
 

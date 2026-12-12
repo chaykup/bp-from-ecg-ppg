@@ -1,10 +1,10 @@
-"""AdaBoost regression (AdaBoost.R2) for SBP and DBP: Caden Santiago's Phase 3 model.
+"""AdaBoost regression (AdaBoost.R2) for SBP and DBP.
 
 Usage (from the repo root):
     python src/AdaBoost.py
 
 Steps:
-  1. Tune on a random 25% of the training records with GroupKFold(5), scored by MAE (same protocol as the team's
+  1. Tune on a random 25% of the training records with GroupKFold(5), scored by MAE (same protocol as the
      random forest, so the numbers compare).
   2. Refit the best settings on the full training set. The test set is scored once, after the settings are locked.
   3. Compare against baselines: predict the training mean, ridge regression, and one regression tree as deep as the

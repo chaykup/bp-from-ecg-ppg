@@ -1,4 +1,4 @@
-"""Build and train your model here. Run from the repo root: python src/model.py
+"""Random forest predicting SBP and DBP together. Run from the repo root: python src/random_forest.py
 
 X_train, X_test: preprocessed features (pandas DataFrames, 11 columns, already cleaned, imputed and scaled)
 y_train, y_test: targets, columns "sbp" and "dbp" in mmHg
@@ -37,7 +37,8 @@ param_dist = {
 }
 
 # try 12 random combos and score each with 5 fold cross validation
-# groupkfold keeps windows from one patient in the same fold so nothing leaks
+# groupkfold keeps windows from one record in the same fold
+# a patient can have several records, so the same patient may still appear in more than one fold
 search = RandomizedSearchCV(
     RandomForestRegressor(n_jobs=-1, random_state=42),
     param_dist, n_iter=12, cv=GroupKFold(5),
@@ -52,15 +53,18 @@ print(search.best_params_, -search.best_score_)
 rf = RandomForestRegressor(**search.best_params_, n_jobs=-1, random_state=42)
 rf.fit(X_train, y_train)
 
-# print mae rmse and r2 for both sbp and dbp
+# print mae rmse and r2 for both sbp and dbp and keep them for metrics.csv
+rows = []
 def report(name, y, pred):
     for i, t in enumerate(["sbp", "dbp"]):
-        print(f"{name} {t}: MAE {mean_absolute_error(y[t], pred[:, i]):.2f}  "
-              f"RMSE {np.sqrt(mean_squared_error(y[t], pred[:, i])):.2f}  "
-              f"R2 {r2_score(y[t], pred[:, i]):.3f}")
+        mae = mean_absolute_error(y[t], pred[:, i])
+        rmse = np.sqrt(mean_squared_error(y[t], pred[:, i]))
+        r2 = r2_score(y[t], pred[:, i])
+        rows.append({"split": name, "target": t.upper(), "MAE": mae, "RMSE": rmse, "R2": r2})
+        print(f"{name} {t}: MAE {mae:.2f}  RMSE {rmse:.2f}  R2 {r2:.3f}")
 
 # train scores show how much the model memorized
-# test scores show how it does on new patients
+# test scores show how it does on new records
 report("train", y_train, rf.predict(X_train))
 report("test", y_test, rf.predict(X_test))   # only run this once the model is final
 
@@ -106,6 +110,7 @@ plt.close()
 # ridge regression as a simple baseline to compare the forest against
 ridge = Ridge().fit(X_train, y_train)
 report("ridge test", y_test, ridge.predict(X_test))
+pd.DataFrame(rows).to_csv(FIG_DIR / "metrics.csv", index=False)
 
 # predicted vs actual over time for one test recording
 df = load_table()
