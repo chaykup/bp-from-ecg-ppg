@@ -1,0 +1,7 @@
+Model / Split,Target,MAE (mmHg),RMSE (mmHg),R2
+Ridge (Train),SBP,15.77,19.54,0.128
+Ridge (Train),DBP,7.64,10.0,0.068
+Ridge (Test),SBP,15.75,19.69,0.085
+Ridge (Test),DBP,7.89,10.35,0.067
+Mean Baseline (Test),SBP,16.81,20.6,-0.001
+Mean Baseline (Test),DBP,8.3,10.73,-0.002
