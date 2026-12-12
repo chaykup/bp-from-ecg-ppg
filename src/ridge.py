@@ -1,23 +1,26 @@
 
 """Build and train Ridge Regression for SBP and DBP prediction.
-Run from the repo root: python src/model_ridge.py
+Run from the repo root: python src/ridge.py
 
 X_train, X_test: preprocessed features (pandas DataFrames, 11 columns, already cleaned, imputed and scaled)
 y_train, y_test: targets, columns "sbp" and "dbp"
 """
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")   # figures go to files; no window needed
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from pipeline import load_train_test, load_table
 
-# all ridge regression figures go in their own subfolder
-FIG_DIR = Path("figures/ridge")
+# all ridge regression figures go in figures/ridge at the repo root, no matter where the script is run from
+FIG_DIR = Path(__file__).resolve().parents[1] / "figures" / "ridge"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 # load the shared train and test split that every model uses
@@ -28,7 +31,8 @@ param_grid = {
     "alpha": np.logspace(-3, 4, 20),
 }
 
-# groupkfold keeps windows from one patient in the same fold so nothing leaks
+# groupkfold keeps windows from one record in the same fold
+# a patient can have several records, so the same patient may still appear in more than one fold
 search = GridSearchCV(
     Ridge(),
     param_grid,
@@ -73,6 +77,7 @@ eval_rows.extend(evaluate_split("Ridge (Test)", y_test, ridge.predict(X_test)))
 eval_rows.extend(evaluate_split("Mean Baseline (Test)", y_test, dummy.predict(X_test)))
 
 eval_df = pd.DataFrame(eval_rows)
+eval_df.to_csv(FIG_DIR / "metrics.csv", index=False)
 
 print("\n" + "=" * 64)
 print("MODEL EVALUATION TABLE (RIDGE REGRESSION)")
@@ -93,7 +98,6 @@ for ax, i, t in zip(axes, range(2), ["sbp", "dbp"]):
     ax.set_title(f"{t.upper()}: Ridge feature weights")
 plt.tight_layout()
 plt.savefig(FIG_DIR / "ridge_importance.png", dpi=200)
-plt.show()
 plt.close()
 
 # -------------------------------------------------------------------------
@@ -114,7 +118,6 @@ ax.set_title("Ridge Regression Hyperparameter Tuning Curve")
 ax.legend()
 plt.tight_layout()
 plt.savefig(FIG_DIR / "ridge_cv_curve.png", dpi=200)
-plt.show()
 plt.close()
 
 # -------------------------------------------------------------------------
@@ -136,7 +139,6 @@ for ax, i, t in zip(axes, range(2), ["sbp", "dbp"]):
     ax.legend()
 plt.tight_layout()
 plt.savefig(FIG_DIR / "ridge_pred_vs_actual.png", dpi=200)
-plt.show()
 plt.close()
 
 # -------------------------------------------------------------------------
@@ -152,7 +154,6 @@ for ax, i, t in zip(axes, range(2), ["sbp", "dbp"]):
     ax.set_title(f"{t.upper()}: residuals")
 plt.tight_layout()
 plt.savefig(FIG_DIR / "ridge_residuals.png", dpi=200)
-plt.show()
 plt.close()
 
 # -------------------------------------------------------------------------
@@ -192,7 +193,6 @@ for ax, i, target, title in zip(axes, range(2), ["sbp", "dbp"], titles):
 
 plt.tight_layout()
 plt.savefig(FIG_DIR / "ridge_sequential_trace_150.png", dpi=200)
-plt.show()
 plt.close()
 
 # -------------------------------------------------------------------------
@@ -224,5 +224,4 @@ axes[1].set_xlabel("Time in recording (minutes)")
 axes[0].set_title(f"Predicted vs actual blood pressure over time ({rid})")
 plt.tight_layout()
 plt.savefig(FIG_DIR / "ridge_waveform.png", dpi=200)
-plt.show()
 plt.close()

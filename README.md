@@ -17,13 +17,19 @@ pip install -r requirements.txt
 ## Models
 
 Each model is its own script in `src/`. Run it from the repo root, e.g. `python src/neural_net.py`. Every script
-trains on the same preprocessed train/test split, tunes with grouped cross-validation, and prints test-set errors for
-SBP and DBP.
+trains on the same preprocessed train/test split, tunes with grouped cross-validation, and prints test-set MAE, RMSE
+and R² for SBP and DBP. Metrics and any plots are saved to the output folder.
 
-| Script | Model | Output |
+| Script | Model | Output folder |
 | --- | --- | --- |
-| `src/neural_net.py` | Neural network (multilayer perceptron), both targets at once | CV table and test metrics, printed |
-| `src/model_randomforest_delvin.py` | Random forest, with a ridge regression baseline | Test metrics, printed; figures in `figures/rf/` |
+| `src/ridge.py` | Ridge regression | `figures/ridge/` |
+| `src/random_forest.py` | Random forest | `figures/rf/` |
+| `src/AdaBoost.py` | AdaBoost with regression trees | `figures/adaboost/` |
+| `src/gradient_boosting.py` | Histogram gradient boosting | `figures/gradient_boosting/` |
+| `src/neural_net.py` | Neural network (multilayer perceptron) | `figures/neural_net/` |
+
+The split and the cross-validation folds are grouped by record. One patient can have several records, so the same
+patient may appear in both the training and test sets, and scores may be optimistic for entirely new patients.
 
 ## Add a model
 
